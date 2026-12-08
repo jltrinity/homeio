@@ -8,12 +8,32 @@ its entries into a versioned section with the release date (`YYYY-MM-DD`).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-08
+
 ### Removed
 
 - `db-export`, `db-import`, `db-export-local`, and `db-import-local` Makefile
   targets; database transfers remain available through `scripts/database_transfer.py`.
 
 ### Changed
+
+- Describe every public Makefile command in Spanish with an icon in `make help`,
+  including parameters and shared-database restore precautions. Each command is
+  written explicitly in the help recipe, without AWK or comment parsing.
+
+- Share `data/homeio.sqlite3` between local commands and Docker using a bind mount
+  and the host user/group IDs, preserving private SQLite file permissions.
+  Environment setup creates the host directory before Docker starts.
+
+- Renamed Spendio to Homeio across the Python package, UI, environment variables,
+  session cookie, scripts, Makefile, Docker configuration, and documentation.
+  Existing installations must update environment keys and migrate Docker data
+  as described in the README; SQLite schemas remain unchanged.
+
+- Moved all Docker configuration and the entrypoint to the repository root;
+  replaced the `.dockerignore` symlink with a regular file and updated Compose
+  paths, Makefile commands, transfer scripts, documentation, and agent guidelines.
+  The local project identity and shared data directory remain unchanged.
 
 - Place the archive movement button beside Cancel on the edit form.
 
@@ -43,7 +63,7 @@ its entries into a versioned section with the release date (`YYYY-MM-DD`).
   to `HOMEIO_BACKUP` or an explicit destination, without overwriting existing files.
 
 - Configurable `HOMEIO_VERSION` label next to the header logo, available locally
-  and in Coolify, with `dev` as the default.
+  and in Coolify, defaulting to the release version (`1.0.0`).
 
 - Quick expense/income filters on the movements page, defaulting to expenses
   and preserving the selection in search and pagination.
@@ -81,23 +101,3 @@ its entries into a versioned section with the release date (`YYYY-MM-DD`).
 - No public registration or SQL uploads; administrative operations require console
   access. All provisioned users share one household ledger.
 - Private configuration and household data excluded from Git and Docker builds.
-
-### Changed
-
-- Describe every public Makefile command in Spanish with an icon in `make help`,
-  including parameters and shared-database restore precautions. Each command is
-  written explicitly in the help recipe, without AWK or comment parsing.
-
-- Share `data/homeio.sqlite3` between local commands and Docker using a bind mount
-  and the host user/group IDs, preserving private SQLite file permissions.
-  Environment setup creates the host directory before Docker starts.
-
-- Renamed Spendio to Homeio across the Python package, UI, environment variables,
-  session cookie, scripts, Makefile, Docker configuration, and documentation.
-  Existing installations must update environment keys and migrate Docker data
-  as described in the README; SQLite schemas remain unchanged.
-
-- Moved all Docker configuration and the entrypoint to the repository root;
-  replaced the `.dockerignore` symlink with a regular file and updated Compose
-  paths, Makefile commands, transfer scripts, documentation, and agent guidelines.
-  The local project identity and shared data directory remain unchanged.

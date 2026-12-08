@@ -4,6 +4,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 from dotenv import load_dotenv
+from homeio import __version__
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -16,7 +17,7 @@ class Settings:
     cookie_secure: bool = False
     https: bool = False
     session_hours: int = 8
-    version: str = "dev"
+    version: str = __version__
     backup: Path = ROOT / "data/backups"
 
     @classmethod
@@ -41,7 +42,7 @@ class Settings:
         )
         if not hosts or "*" in hosts:
             raise ValueError("Explicit allowed hosts are required.")
-        version = os.getenv("HOMEIO_VERSION", "dev").strip() or "dev"
+        version = os.getenv("HOMEIO_VERSION", __version__).strip() or __version__
         return cls(
             path if path.is_absolute() else ROOT / path,
             secret,

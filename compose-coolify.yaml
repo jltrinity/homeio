@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     environment:
-      HOMEIO_VERSION: ${HOMEIO_VERSION:-dev}
+      HOMEIO_VERSION: ${HOMEIO_VERSION:-1.0.0}
       HOMEIO_SECRET_KEY: ${HOMEIO_SECRET_KEY:?Set HOMEIO_SECRET_KEY in Coolify}
       HOMEIO_DATABASE: ${HOMEIO_DATABASE:-/data/homeio.sqlite3}
       HOMEIO_BACKUP: ${HOMEIO_BACKUP:-/data/backups}
