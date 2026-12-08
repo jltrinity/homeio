@@ -138,10 +138,31 @@ class SQLiteLedger:
             return dict(row) if row else None
 
     def movements(
-        self, month: str, query: str = "", page: int = 1, *, movement_type: int | None = None
+        self,
+        month: str | None = None,
+        query: str = "",
+        page: int = 1,
+        *,
+        movement_type: int | None = None,
+        start_date: str = "",
+        end_date: str = "",
+        category_id: int | None = None,
+        site_id: int | None = None,
     ) -> tuple[list[dict], int]:
-        params: tuple[str | int, ...] = (month + "%", "%" + query + "%")
-        where = " WHERE m.active=1 AND m.valid_date LIKE ? AND m.description LIKE ?"
+        params: tuple[str | int, ...] = ("%" + query + "%",)
+        where = " WHERE m.active=1 AND m.description LIKE ?"
+        if month:
+            where += " AND m.valid_date LIKE ?"
+            params += (month + "%",)
+        for clause, value in (
+            ("m.valid_date>=?", start_date),
+            ("m.valid_date<=?", end_date),
+            ("m.category_id=?", category_id),
+            ("m.site_id=?", site_id),
+        ):
+            if value is not None and value != "":
+                where += " AND " + clause
+                params += (value,)
         if movement_type is not None:
             if movement_type not in (0, 1):
                 raise ValueError("Invalid movement type")

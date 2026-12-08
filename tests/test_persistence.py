@@ -100,6 +100,33 @@ class ImportTests(DatabaseCase):
 
 
 class LedgerTests(DatabaseCase):
+    def test_optional_filters_combine_and_include_date_boundaries(self):
+        self.ledger.save_catalog("category", "Food", 0)
+        self.ledger.save_catalog("site", "Shop", 0)
+        for day in ("2026-10-31", "2026-11-01", "2026-11-30", "2026-12-01"):
+            self.ledger.save_movement(Movement("Purchase", day, 100, 0, 1, 1))
+        self.ledger.save_movement(Movement("Purchase", "2026-11-15", 100, 0))
+        self.ledger.save_movement(Movement("Other", "2026-11-15", 100, 0, 1, 1))
+        archived = self.ledger.save_movement(Movement("Purchase", "2026-11-15", 100, 0, 1, 1))
+        self.ledger.archive_movement(archived)
+        self.ledger.save_catalog("site", "Shop", 0, 1, 0)
+        self.assertEqual(self.ledger.movements()[1], 6)
+        self.assertEqual(self.ledger.movements(start_date="2026-11-30")[1], 2)
+        self.assertEqual(self.ledger.movements(end_date="2026-11-01")[1], 2)
+        self.assertEqual(self.ledger.movements(category_id=1)[1], 5)
+        self.assertEqual(self.ledger.movements(site_id=1)[1], 5)
+        rows, count = self.ledger.movements(
+            query="Purchase",
+            start_date="2026-11-01",
+            end_date="2026-11-30",
+            category_id=1,
+            site_id=1,
+            movement_type=0,
+        )
+        self.assertEqual(count, 2)
+        self.assertEqual([row["valid_date"] for row in rows], ["2026-11-30", "2026-11-01"])
+        self.assertEqual(self.ledger.movements(category_id=999), ([], 0))
+
     def test_movement_type_filter_keeps_counts_and_pagination_consistent(self):
         for index in range(31):
             self.ledger.save_movement(Movement(f"Match expense {index}", "2026-11-01", 100, 0))

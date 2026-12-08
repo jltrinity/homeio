@@ -1,14 +1,22 @@
 {% extends 'base.html' %}
 {% block title %}Movimientos · Homeio{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><span class="eyebrow">EL DÍA A DÍA</span><h1 class="mt-2">Tus movimientos</h1><p class="text-secondary mb-0">Un lugar para cada ingreso y cada gasto.</p></div><a href="/movements/new" class="btn btn-primary">+ Añadir movimiento</a></div>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><span class="eyebrow">EL DÍA A DÍA</span><h1 class="mt-2">Tus movimientos</h1><p class="text-secondary mb-0">Todo el detalle de los movimientos</p></div><a href="/movements/new" class="btn btn-primary">+ Añadir movimiento</a></div>
 <nav class="mb-4" aria-label="Filtrar por tipo de movimiento">
   <div class="btn-group">
     <a href="{{ expenses_url }}" class="btn {{ 'btn-primary' if movement_type == 0 else 'btn-outline-primary' }}"{% if movement_type == 0 %} aria-current="true"{% endif %}>Gastos</a>
     <a href="{{ income_url }}" class="btn {{ 'btn-primary' if movement_type == 1 else 'btn-outline-primary' }}"{% if movement_type == 1 %} aria-current="true"{% endif %}>Ingresos</a>
   </div>
 </nav>
-<form method="get" class="panel p-3 mb-4 row g-3 mx-0 align-items-end"><input type="hidden" name="movement_type" value="{{ movement_type }}"><div class="col-sm-3"><label for="month" class="form-label">Mes</label><input id="month" name="month" type="month" class="form-control" value="{{ month }}" required></div><div class="col-sm-6"><label for="q" class="form-label">Buscar descripción</label><input id="q" name="q" class="form-control" value="{{ query }}" maxlength="255" placeholder="Compra, nómina, recibo…"></div><div class="col-sm-3"><button class="btn btn-primary w-100">Filtrar</button></div></form>
-<section class="panel overflow-hidden"><div class="p-4 text-secondary small">{{ count }} resultados · {{ month }}</div>{% include '_movement_table.html' %}</section>
+<form method="get" class="panel p-3 mb-4 row g-3 mx-0 align-items-end">
+  <input type="hidden" name="movement_type" value="{{ movement_type }}">
+  <div class="col-sm-6 col-lg-3 align-self-start"><label for="start_date" class="form-label">Fecha de inicio</label><input id="start_date" name="start_date" type="date" class="form-control" value="{{ start_date }}"></div>
+  <div class="col-sm-6 col-lg-3 align-self-start"><label for="end_date" class="form-label">Fecha fin</label><input id="end_date" name="end_date" type="date" class="form-control" value="{{ end_date }}"></div>
+  <div class="col-sm-6 col-lg-3 align-self-start"><label for="category_id" class="form-label">Categoría</label><select id="category_id" name="category_id" class="form-select"><option value="">Cualquiera</option>{% for category in categories %}<option value="{{ category.id }}"{% if category.id == category_id %} selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+  <div class="col-sm-6 col-lg-3 align-self-start"><label for="site_id" class="form-label">Sitio</label><select id="site_id" name="site_id" class="form-select"><option value="">Cualquiera</option>{% for site in sites %}<option value="{{ site.id }}"{% if site.id == site_id %} selected{% endif %}>{{ site.name }}</option>{% endfor %}</select></div>
+  <div class="col-sm-9"><label for="q" class="form-label">Buscar descripción</label><input id="q" name="q" class="form-control" value="{{ query }}" maxlength="255" placeholder="Compra, nómina, recibo…"></div>
+  <div class="col-sm-3"><button class="btn btn-primary w-100">Filtrar</button></div>
+</form>
+<section class="panel overflow-hidden"><div class="p-4 text-secondary small">{{ count }} resultados</div>{% include '_movement_table.html' %}</section>
 <nav class="d-flex justify-content-between align-items-center mt-4" aria-label="Paginación"><span>{% if previous %}<a class="btn btn-outline-secondary" href="{{ previous }}">Anterior</a>{% endif %}</span><span class="text-secondary">Página {{ page }}</span><span>{% if next %}<a class="btn btn-outline-secondary" href="{{ next }}">Siguiente</a>{% endif %}</span></nav>
 {% endblock %}

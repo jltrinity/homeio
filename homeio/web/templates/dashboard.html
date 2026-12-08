@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer crossorigin="anonymous"></script>{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><span class="eyebrow">TU ECONOMÍA, DE UN VISTAZO</span><h1 class="mt-2 mb-1">Un hogar en equilibrio</h1><p class="text-secondary mb-0">Cada movimiento cuenta. Aquí tienes la perspectiva.</p></div><a href="/movements/new" class="btn btn-primary">+ Añadir movimiento</a></div>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><span class="eyebrow">TU ECONOMÍA, DE UN VISTAZO</span><h1 class="mt-2 mb-1">Contabilidad del hogar</h1><p class="text-secondary mb-0">Aquí tienes la perspectiva</p></div><a href="/movements/new" class="btn btn-primary">+ Añadir movimiento</a></div>
 <form method="get" class="d-flex align-items-center flex-wrap gap-2 mb-4"><label for="month" class="form-label mb-0 me-2">Tu resumen de</label><input class="form-control month-input" type="month" id="month" name="month" value="{{ month }}" required><button class="btn btn-outline-secondary">Consultar</button><span class="text-secondary small ms-md-auto">{{ count }} movimientos este mes · EUR</span></form>
 <div class="row g-3 mb-4">
   <div class="col-md-4"><article class="panel metric"><p class="metric-label">Ingresos del mes <span class="metric-icon income">+</span></p><p class="metric-value income">{{ summary.income|euro }}</p><span class="text-secondary small">Lo que entra en casa</span></article></div>

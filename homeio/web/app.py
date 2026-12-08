@@ -3,6 +3,7 @@
 import hmac
 import logging
 import re
+from calendar import monthrange
 from datetime import date
 from decimal import Decimal
 from http.cookies import SimpleCookie
@@ -209,7 +210,29 @@ class App:
         return Response.json(self.ledger.dashboard(self.month(request)))
 
     def movements(self, request: Request) -> Response:
-        month = self.month(request)
+        start_date = request.query.get("start_date", "")
+        end_date = request.query.get("end_date", "")
+        if not {"start_date", "end_date"} & request.query.keys():
+            month = self.month(request)
+            year, month_number = map(int, month.split("-"))
+            start_date = month + "-01"
+            end_date = f"{month}-{monthrange(year, month_number)[1]}"
+        for value in (start_date, end_date):
+            if value:
+                try:
+                    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+                        raise ValueError
+                    date.fromisoformat(value)
+                except ValueError as exc:
+                    raise HTTPError(400, "Selecciona una fecha válida.") from exc
+        if start_date and end_date and start_date > end_date:
+            raise HTTPError(400, "La fecha de inicio no puede ser posterior a la fecha fin.")
+        filters = {}
+        for name in ("category_id", "site_id"):
+            value = request.query.get(name, "")
+            if value and (not re.fullmatch(r"[0-9]{1,19}", value) or not 1 <= int(value) < 2**63):
+                raise HTTPError(400, "Selecciona una categoría o un sitio válido.")
+            filters[name] = int(value) if value else None
         query = request.query.get("q", "")[:255]
         selected_type = request.query.get("movement_type", "0")
         if selected_type not in ("0", "1"):
@@ -221,14 +244,33 @@ class App:
                 raise ValueError
         except ValueError as exc:
             raise HTTPError(400, "Página inválida.") from exc
-        rows, count = self.ledger.movements(month, query, page, movement_type=movement_type)
-        params = {"month": month, "q": query, "movement_type": movement_type}
+        rows, count = self.ledger.movements(
+            query=query,
+            page=page,
+            movement_type=movement_type,
+            start_date=start_date,
+            end_date=end_date,
+            **filters,
+        )
+        params = {
+            "start_date": start_date,
+            "end_date": end_date,
+            "category_id": filters["category_id"] or "",
+            "site_id": filters["site_id"] or "",
+            "q": query,
+            "movement_type": movement_type,
+        }
         return self.render(
             "movements.html",
             request,
             movements=rows,
             count=count,
-            month=month,
+            start_date=start_date,
+            end_date=end_date,
+            category_id=filters["category_id"],
+            site_id=filters["site_id"],
+            categories=self.ledger.catalogs("category"),
+            sites=self.ledger.catalogs("site"),
             query=query,
             movement_type=movement_type,
             expenses_url="?" + urlencode(dict(params, movement_type=0)),

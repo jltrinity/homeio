@@ -2,6 +2,7 @@ import io
 import re
 import tempfile
 import unittest
+from datetime import date
 from html import unescape
 from http.cookies import SimpleCookie
 from pathlib import Path
@@ -219,6 +220,77 @@ class WebTests(unittest.TestCase):
         response = self.request("/movements" + unescape(expense_link.group(1)))
         self.assertIn("Página 1", response["body"])
         self.assertIn("Shared expense", response["body"])
+
+    def test_movements_default_to_current_month(self):
+        self.login()
+        for today, last_day in ((date(2026, 12, 8), 31), (date(2028, 2, 15), 29)):
+            with self.subTest(today=today):
+                start = today.replace(day=1).isoformat()
+                end = today.replace(day=last_day).isoformat()
+                self.app.ledger.save_movement(Movement("Month start", start, 100, 0))
+                self.app.ledger.save_movement(Movement("Month end", end, 100, 0))
+                self.app.ledger.save_movement(Movement("Outside month", "2020-01-01", 100, 0))
+                with patch("homeio.web.app.date", wraps=date) as clock:
+                    clock.today.return_value = today
+                    response = self.request("/movements")
+                self.assertEqual(response["status"], 200)
+                self.assertIn("2 resultados", response["body"])
+                self.assertIn("Month start", response["body"])
+                self.assertIn("Month end", response["body"])
+                self.assertNotIn("Outside month", response["body"])
+                for name, value in (("start_date", start), ("end_date", end)):
+                    self.assertIn(
+                        f'name="{name}" type="date" class="form-control" value="{value}"',
+                        response["body"],
+                    )
+
+    def test_optional_movement_filters_and_pagination(self):
+        self.login()
+        self.app.ledger.save_catalog("category", "Food", 0)
+        self.app.ledger.save_catalog("site", "Shop", 0)
+        for index in range(31):
+            self.app.ledger.save_movement(Movement(f"Purchase {index}", "2026-11-01", 100, 0, 1, 1))
+        self.app.ledger.save_movement(Movement("Older expense", "2020-01-01", 100, 0))
+        response = self.request("/movements?start_date=&end_date=")
+        self.assertIn("32 resultados", response["body"])
+        self.assertIn(
+            'name="start_date" type="date" class="form-control" value=""', response["body"]
+        )
+        filters = dict(
+            start_date="2026-11-01",
+            end_date="2026-11-30",
+            category_id="1",
+            site_id="1",
+            q="Purchase",
+        )
+        response = self.request("/movements?" + urlencode(filters))
+        self.assertEqual(response["status"], 200)
+        self.assertIn("31 resultados", response["body"])
+        for label in ("Siguiente", "Ingresos"):
+            link = re.search(r'href="([^\"]+)"[^>]*>' + label + "</a>", response["body"])
+            url = unescape(link.group(1))
+            for key, value in filters.items():
+                self.assertIn(urlencode({key: value}), url)
+            linked = self.request("/movements" + url)
+            self.assertEqual(linked["status"], 200)
+            if label == "Siguiente":
+                self.assertEqual(linked["body"].count('aria-label="Editar '), 1)
+                self.assertIn('value="1" selected>Shop', linked["body"])
+
+    def test_invalid_date_and_catalog_filters_are_rejected(self):
+        self.login()
+        for query in (
+            "start_date=2026-02-30",
+            "end_date=bad",
+            "start_date=20261101",
+            "start_date=2026-12-01&end_date=2026-11-01",
+            "category_id=-1",
+            "site_id=abc",
+            "category_id=0",
+            "site_id=99999999999999999999",
+        ):
+            with self.subTest(query=query):
+                self.assertEqual(self.request("/movements?" + query)["status"], 400)
 
     def test_invalid_movement_filters_are_rejected(self):
         self.login()

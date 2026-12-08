@@ -2,7 +2,6 @@
 {% block title %}Entrar · Homeio{% endblock %}
 {% block content %}
 <div class="row align-items-center g-5 login-layout">
-  <section class="col-lg-6"><span class="eyebrow">LAS CUENTAS, EN SU SITIO</span><h1 class="display-4 fw-semibold mt-3">Tu hogar.<br>Tus planes.<br><span class="text-accent">Todo más claro.</span></h1><p class="lead text-secondary mt-4">Un espacio para entender lo que entra, lo que sale y lo que puedes construir con ello.</p><div class="login-note mt-4">Ingresos, gastos y perspectiva. En un mismo lugar.</div></section>
   <section class="col-lg-5 offset-lg-1"><div class="panel p-4 p-md-5"><span class="eyebrow">BIENVENIDO A HOMEIO</span><h2 class="mt-3 h3">Entra en tu hogar</h2><p class="text-secondary mb-4">Accede para consultar y organizar tus cuentas.</p>
     {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
     <form method="post" action="/login">

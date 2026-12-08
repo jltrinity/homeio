@@ -15,6 +15,8 @@ its entries into a versioned section with the release date (`YYYY-MM-DD`).
 
 ### Changed
 
+- Place the archive movement button beside Cancel on the edit form.
+
 - Bind-mount `/srv/homeio` from the Coolify server at `/data` for persistent
   database and backup storage; document permissions and migration from the old volume.
 
@@ -25,10 +27,17 @@ its entries into a versioned section with the release date (`YYYY-MM-DD`).
 
 ### Fixed
 
+- Align movement date, category and site filter labels and controls despite date help text.
+
 - Renamed the Coolify definition to `compose-coolify.yaml` and resolved
   its build context from the repository root; updated deployment settings.
 
 ### Added
+
+- Optional inclusive start/end dates, category and site filters on movements,
+  preserving description search and filters across pagination and movement types.
+  The movements page defaults to the current month, with all categories and sites.
+  Clearing the date filters allows browsing all dates.
 
 - `make export-sql` and CLI command to export a consistent full SQLite SQL dump
   to `HOMEIO_BACKUP` or an explicit destination, without overwriting existing files.

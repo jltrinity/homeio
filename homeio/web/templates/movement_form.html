@@ -12,7 +12,13 @@
   <div class="col-12"><label for="valid_date" class="form-label">Fecha</label><input type="date" id="valid_date" name="valid_date" class="form-control" value="{{ values.valid_date }}" required></div>
   <div class="col-sm-6"><label for="category_id" class="form-label">Categoría</label><select id="category_id" name="category_id" class="form-select"><option value="">Sin categoría</option>{% for item in categories %}<option value="{{ item.id }}" data-type="{{ item.movement_type }}" {{ 'selected' if values.category_id|string == item.id|string }}>{{ item.name }}</option>{% endfor %}</select></div>
   <div class="col-sm-6"><label for="site_id" class="form-label">Establecimiento / origen</label><select id="site_id" name="site_id" class="form-select"><option value="">Sin establecimiento</option>{% for item in sites %}<option value="{{ item.id }}" data-type="{{ item.movement_type }}" {{ 'selected' if values.site_id|string == item.id|string }}>{{ item.name }}</option>{% endfor %}</select></div>
-</div><p class="text-secondary small mt-3">Las categorías y establecimientos disponibles dependen del tipo de movimiento.</p><div class="d-flex gap-2 mt-4"><button class="btn btn-primary">Guardar movimiento</button><a href="/movements" class="btn btn-outline-secondary">Cancelar</a></div>
+</div><p class="text-secondary small mt-3">Las categorías y establecimientos disponibles dependen del tipo de movimiento.</p>
 </form>
-</div>{% if item_id %}<form method="post" action="/movements/{{ item_id }}/archive" class="mt-4" data-confirm="¿Archivar este movimiento? Se conservará en el historial, pero dejará de contar en los totales."><input type="hidden" name="csrf_token" value="{{ session.csrf }}"><button class="btn btn-outline-danger">Archivar movimiento</button><p class="text-secondary small mt-2">Se conserva el registro, pero se excluye de los totales.</p></form>{% endif %}</div>
+<div class="d-flex flex-wrap gap-2 mt-4">
+  <button type="submit" form="movement-form" class="btn btn-primary">Guardar movimiento</button>
+  <a href="/movements" class="btn btn-outline-secondary">Cancelar</a>
+  {% if item_id %}<form method="post" action="/movements/{{ item_id }}/archive" data-confirm="¿Archivar este movimiento? Se conservará en el historial, pero dejará de contar en los totales."><input type="hidden" name="csrf_token" value="{{ session.csrf }}"><button type="submit" class="btn btn-outline-danger" aria-describedby="archive-help">Archivar movimiento</button></form>{% endif %}
+</div>
+{% if item_id %}<p id="archive-help" class="text-secondary small mt-2">Al archivar, se conserva el registro, pero se excluye de los totales.</p>{% endif %}
+</div></div>
 {% endblock %}

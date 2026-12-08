@@ -7,4 +7,4 @@
 <td class="text-end text-nowrap fw-semibold {{ 'income' if item.movement_type else 'expense' }}">{{ '+' if item.movement_type else '−' }}{{ item.amount_cents|euro }}</td>
 <td><a class="btn btn-sm btn-outline-secondary" href="/movements/{{ item.id }}/edit" aria-label="Editar {{ item.description }}">Editar</a></td>
 </tr>{% endfor %}</tbody></table></div>
-{% else %}<div class="empty-state"><div class="empty-symbol">€</div><h3 class="h5">Un mes por escribir</h3><p class="text-secondary">No hay movimientos para esta selección. Añade el primero o consulta otro mes.</p><a href="/movements/new" class="btn btn-primary">Añadir movimiento</a></div>{% endif %}
+{% else %}<div class="empty-state"><div class="empty-symbol">€</div><h3 class="h5">Sin movimientos</h3><p class="text-secondary">No hay movimientos para esta selección. Añade el primero o ajusta los filtros.</p><a href="/movements/new" class="btn btn-primary">Añadir movimiento</a></div>{% endif %}
